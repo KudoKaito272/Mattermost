@@ -331,3 +331,9 @@ channels/db/migrations/postgres/000166_create_views.down.sql
 channels/db/migrations/postgres/000166_create_views.up.sql
 channels/db/migrations/postgres/000167_create_views_channel_id_delete_at_index.down.sql
 channels/db/migrations/postgres/000167_create_views_channel_id_delete_at_index.up.sql
+channels/db/migrations/postgres/000168_create_scheduled_recaps.down.sql
+channels/db/migrations/postgres/000168_create_scheduled_recaps.up.sql
+channels/db/migrations/postgres/000169_add_recap_skip_fields.down.sql
+channels/db/migrations/postgres/000169_add_recap_skip_fields.up.sql
+channels/db/migrations/postgres/000170_add_recaps_scheduled_recap_id_index.down.sql
+channels/db/migrations/postgres/000170_add_recaps_scheduled_recap_id_index.up.sql
