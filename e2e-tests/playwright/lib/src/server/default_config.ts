@@ -784,6 +784,7 @@ const defaultServerConfig: AdminConfig = {
         BurnOnRead: true,
         EnableAIPluginBridge: false,
         EnableAIRecaps: false,
+        ClassificationMarkings: false,
         IntegratedBoards: false,
         CJKSearch: false,
     },
