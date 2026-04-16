@@ -71,8 +71,8 @@ describe('ManagedCategorySelector', () => {
         expect(baseProps.onChange).toHaveBeenCalledWith('Operations');
     });
 
-    it('should be disabled when disabled prop is true', () => {
-        const {container} = renderWithContext(
+    it('should be disabled when disabled prop is true', async () => {
+        const {container} = await renderWithContext(
             <ManagedCategorySelector
                 {...baseProps}
                 disabled={true}

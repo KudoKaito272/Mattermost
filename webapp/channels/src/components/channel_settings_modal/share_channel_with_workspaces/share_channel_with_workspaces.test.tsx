@@ -38,7 +38,7 @@ const mockRemotes = [
     },
 ];
 
-function renderShareChannelWithWorkspaces(remotes: WorkspaceWithStatus[], initialRemotes: WorkspaceWithStatus[]) {
+async function renderShareChannelWithWorkspaces(remotes: WorkspaceWithStatus[], initialRemotes: WorkspaceWithStatus[]) {
     const Wrapper = () => {
         const [rem, setRemotes] = React.useState<WorkspaceWithStatus[]>(remotes);
         const [enabled, setEnabled] = React.useState(remotes.length > 0);
@@ -52,7 +52,7 @@ function renderShareChannelWithWorkspaces(remotes: WorkspaceWithStatus[], initia
             />
         );
     };
-    renderWithContext(<Wrapper/>);
+    await renderWithContext(<Wrapper/>);
 }
 
 describe('ShareChannelWithWorkspaces', () => {
@@ -65,7 +65,7 @@ describe('ShareChannelWithWorkspaces', () => {
     });
 
     it('should render with toggle off when no remotes', async () => {
-        renderShareChannelWithWorkspaces([], []);
+        await renderShareChannelWithWorkspaces([], []);
 
         await waitFor(() => {
             expect(screen.getByText('Share with connected workspaces')).toBeInTheDocument();
@@ -76,7 +76,7 @@ describe('ShareChannelWithWorkspaces', () => {
     });
 
     it('should render with toggle on when remotes exist', async () => {
-        renderShareChannelWithWorkspaces(mockRemotes, []);
+        await renderShareChannelWithWorkspaces(mockRemotes, []);
 
         await waitFor(() => {
             expect(screen.getByText('Nebula Networks')).toBeInTheDocument();
@@ -88,7 +88,7 @@ describe('ShareChannelWithWorkspaces', () => {
     });
 
     it('should show workspace list and Add workspace button when toggle is on', async () => {
-        renderShareChannelWithWorkspaces([], []);
+        await renderShareChannelWithWorkspaces([], []);
 
         await waitFor(() => {
             expect(screen.getByTestId('shareChannelWithWorkspacesToggle-button')).not.toBeDisabled();
@@ -102,7 +102,7 @@ describe('ShareChannelWithWorkspaces', () => {
     });
 
     it('should open Add workspace dropdown when Add workspace is clicked', async () => {
-        renderShareChannelWithWorkspaces([], []);
+        await renderShareChannelWithWorkspaces([], []);
 
         await waitFor(() => {
             expect(screen.getByTestId('shareChannelWithWorkspacesToggle-button')).not.toBeDisabled();
@@ -117,7 +117,7 @@ describe('ShareChannelWithWorkspaces', () => {
     });
 
     it('should add workspace and call onRemotesChange when dropdown item is selected', async () => {
-        renderShareChannelWithWorkspaces([], []);
+        await renderShareChannelWithWorkspaces([], []);
         await waitFor(() => {
             expect(screen.getByTestId('shareChannelWithWorkspacesToggle-button')).not.toBeDisabled();
         });
@@ -137,7 +137,7 @@ describe('ShareChannelWithWorkspaces', () => {
     });
 
     it('should show Connected status for existing remotes', async () => {
-        renderShareChannelWithWorkspaces(mockRemotes, []);
+        await renderShareChannelWithWorkspaces(mockRemotes, []);
 
         await waitFor(() => {
             expect(screen.getByText('Nebula Networks')).toBeInTheDocument();
@@ -146,7 +146,7 @@ describe('ShareChannelWithWorkspaces', () => {
     });
 
     it('should show connection status when re-adding a removed workspace without saving', async () => {
-        renderShareChannelWithWorkspaces(mockRemotes, mockRemotes);
+        await renderShareChannelWithWorkspaces(mockRemotes, mockRemotes);
 
         await waitFor(() => {
             expect(screen.getByRole('button', {name: /Remove Nebula Networks/i})).toBeInTheDocument();
@@ -173,7 +173,7 @@ describe('ShareChannelWithWorkspaces', () => {
 
     it('should remove workspace when remove button is clicked', async () => {
         const onRemotesChange = jest.fn();
-        renderWithContext(
+        await renderWithContext(
             <ShareChannelWithWorkspaces
                 remotes={mockRemotes}
                 onRemotesChange={onRemotesChange}

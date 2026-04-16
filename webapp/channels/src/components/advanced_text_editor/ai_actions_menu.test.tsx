@@ -102,8 +102,8 @@ function getRewriteMenuProps(): RewriteMenuProps {
 }
 
 describe('AIActionsMenu', () => {
-    test('should not render when there are no plugin items and rewrite is disabled', () => {
-        const {container} = renderWithContext(
+    test('should not render when there are no plugin items and rewrite is disabled', async () => {
+        const {container} = await renderWithContext(
             <AIActionsMenu
                 {...getBaseProps()}
                 aiRewriteEnabled={false}
@@ -124,8 +124,8 @@ describe('AIActionsMenu', () => {
         expect(container.innerHTML).toBe('');
     });
 
-    test('should render menu with rewrite item when rewrite is enabled', () => {
-        renderWithContext(
+    test('should render menu with rewrite item when rewrite is enabled', async () => {
+        await renderWithContext(
             <AIActionsMenu
                 {...getBaseProps()}
                 aiRewriteEnabled={true}
@@ -148,10 +148,10 @@ describe('AIActionsMenu', () => {
         expect(screen.getByText('Rewrite')).toBeInTheDocument();
     });
 
-    test('should render plugin items from Redux store', () => {
+    test('should render plugin items from Redux store', async () => {
         const MockPluginComponent = () => <div data-testid='plugin-component'>{'Plugin Content'}</div>;
 
-        renderWithContext(
+        await renderWithContext(
             <AIActionsMenu
                 {...getBaseProps()}
                 aiRewriteEnabled={false}
@@ -181,11 +181,11 @@ describe('AIActionsMenu', () => {
         expect(screen.getByText('Test Action')).toBeInTheDocument();
     });
 
-    test('should render plugin items sorted by sortOrder', () => {
+    test('should render plugin items sorted by sortOrder', async () => {
         const MockComponent1 = () => <div>{'First'}</div>;
         const MockComponent2 = () => <div>{'Second'}</div>;
 
-        renderWithContext(
+        await renderWithContext(
             <AIActionsMenu
                 {...getBaseProps()}
                 aiRewriteEnabled={false}
@@ -225,10 +225,10 @@ describe('AIActionsMenu', () => {
         expect(items[1]).toHaveTextContent('Second Action');
     });
 
-    test('should render separator between plugin items and rewrite when both are present', () => {
+    test('should render separator between plugin items and rewrite when both are present', async () => {
         const MockComponent = () => <div>{'Plugin'}</div>;
 
-        renderWithContext(
+        await renderWithContext(
             <AIActionsMenu
                 {...getBaseProps()}
                 aiRewriteEnabled={true}
@@ -261,8 +261,8 @@ describe('AIActionsMenu', () => {
         expect(screen.getByText('Rewrite')).toBeInTheDocument();
     });
 
-    test('should not render separator when only rewrite items are present', () => {
-        renderWithContext(
+    test('should not render separator when only rewrite items are present', async () => {
+        await renderWithContext(
             <AIActionsMenu
                 {...getBaseProps()}
                 aiRewriteEnabled={true}
@@ -284,11 +284,11 @@ describe('AIActionsMenu', () => {
         expect(screen.queryByRole('separator')).not.toBeInTheDocument();
     });
 
-    test('should call action with correct props when action item is clicked', () => {
+    test('should call action with correct props when action item is clicked', async () => {
         const mockAction = jest.fn();
         const baseProps = getBaseProps();
 
-        renderWithContext(
+        await renderWithContext(
             <AIActionsMenu
                 {...baseProps}
                 aiRewriteEnabled={false}
@@ -328,10 +328,10 @@ describe('AIActionsMenu', () => {
         });
     });
 
-    test('should render chevron for component items but not for action items', () => {
+    test('should render chevron for component items but not for action items', async () => {
         const MockComponent = () => <div>{'Plugin'}</div>;
 
-        renderWithContext(
+        await renderWithContext(
             <AIActionsMenu
                 {...getBaseProps()}
                 aiRewriteEnabled={false}
@@ -374,14 +374,14 @@ describe('AIActionsMenu', () => {
         expect(actionItem).not.toHaveAttribute('aria-haspopup');
     });
 
-    test('should render plugin component in submenu on hover with correct props including isRHS', () => {
+    test('should render plugin component in submenu on hover with correct props including isRHS', async () => {
         let receivedProps: any = null;
         const MockPluginComponent = (props: any) => {
             receivedProps = props;
             return <div data-testid='plugin-submenu'>{'Plugin Content'}</div>;
         };
 
-        renderWithContext(
+        await renderWithContext(
             <AIActionsMenu
                 {...getBaseProps()}
                 isRHS={true}

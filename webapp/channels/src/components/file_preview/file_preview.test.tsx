@@ -62,15 +62,15 @@ describe('FilePreview', () => {
         uploadsProgressPercent,
     };
 
-    test('should match snapshot', () => {
-        const {container} = renderWithContext(
+    test('should match snapshot', async () => {
+        const {container} = await renderWithContext(
             <FilePreview {...baseProps}/>,
         );
         expect(container).toMatchSnapshot();
     });
 
-    test('should match snapshot when props are changed', () => {
-        const {container, rerender} = renderWithContext(
+    test('should match snapshot when props are changed', async () => {
+        const {container, rerender} = await renderWithContext(
             <FilePreview {...baseProps}/>,
         );
         expect(container).toMatchSnapshot();
@@ -96,7 +96,7 @@ describe('FilePreview', () => {
     test('should call handleRemove when file removed', async () => {
         const newOnRemove = jest.fn();
         const props = {...baseProps, onRemove: newOnRemove};
-        const {container} = renderWithContext(
+        const {container} = await renderWithContext(
             <FilePreview {...props}/>,
         );
 
@@ -109,7 +109,7 @@ describe('FilePreview', () => {
         expect(newOnRemove).toHaveBeenCalled();
     });
 
-    test('should not render an SVG when SVGs are disabled', () => {
+    test('should not render an SVG when SVGs are disabled', async () => {
         const props = {
             ...baseProps,
             fileInfos: [
@@ -121,7 +121,7 @@ describe('FilePreview', () => {
             ],
         };
 
-        const {container} = renderWithContext(
+        const {container} = await renderWithContext(
             <FilePreview {...props}/>,
         );
 
@@ -129,7 +129,7 @@ describe('FilePreview', () => {
         expect(container.querySelector('.file-icon.generic')).toBeInTheDocument();
     });
 
-    test('should render an SVG when SVGs are enabled', () => {
+    test('should render an SVG when SVGs are enabled', async () => {
         const fileId = 'file_id_1';
         const props = {
             ...baseProps,
@@ -143,20 +143,20 @@ describe('FilePreview', () => {
             ],
         };
 
-        renderWithContext(
+        await renderWithContext(
             <FilePreview {...props}/>,
         );
 
         expect(screen.getByAltText('file preview')).toHaveAttribute('src', getFileUrl(fileId));
     });
 
-    test('should add compact classes when compactMode is true', () => {
+    test('should add compact classes when compactMode is true', async () => {
         const props = {
             ...baseProps,
             compactMode: true,
         };
 
-        const {container} = renderWithContext(
+        const {container} = await renderWithContext(
             <FilePreview {...props}/>,
         );
 
@@ -165,13 +165,13 @@ describe('FilePreview', () => {
         expect(container.querySelector('.file-preview__remove.compact')).toBeInTheDocument();
     });
 
-    test('should not add compact classes when compactMode is false', () => {
+    test('should not add compact classes when compactMode is false', async () => {
         const props = {
             ...baseProps,
             compactMode: false,
         };
 
-        const {container} = renderWithContext(
+        const {container} = await renderWithContext(
             <FilePreview {...props}/>,
         );
 

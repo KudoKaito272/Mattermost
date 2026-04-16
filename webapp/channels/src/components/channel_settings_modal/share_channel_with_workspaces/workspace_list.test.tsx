@@ -23,8 +23,8 @@ const baseWorkspace: WorkspaceWithStatus = {
 };
 
 describe('WorkspaceList', () => {
-    it('returns null when workspaces is empty', () => {
-        const {container} = renderWithContext(
+    it('returns null when workspaces is empty', async () => {
+        const {container} = await renderWithContext(
             <WorkspaceList
                 workspaces={[]}
                 onRemove={jest.fn()}
@@ -94,13 +94,13 @@ describe('WorkspaceList', () => {
         expect(screen.getByText('Pending save')).toBeInTheDocument();
     });
 
-    it('shows connection status from getRemoteClusterConnectionStatus when not pendingSave', () => {
+    it('shows connection status from getRemoteClusterConnectionStatus when not pendingSave', async () => {
         const {getRemoteClusterConnectionStatus} = require('utils/remote_cluster_connection');
 
         getRemoteClusterConnectionStatus.mockReturnValue('connection_pending');
         const workspaces: WorkspaceWithStatus[] = [baseWorkspace];
 
-        const {rerender} = renderWithContext(
+        const {rerender} = await renderWithContext(
             <WorkspaceList
                 workspaces={workspaces}
                 onRemove={jest.fn()}

@@ -11,7 +11,7 @@ import {Client4} from 'mattermost-redux/client';
 
 import type TextboxClass from 'components/textbox/textbox';
 
-import {renderHookWithContext, waitFor} from 'tests/react_testing_utils';
+import {act, renderHookWithContext, waitFor} from 'tests/react_testing_utils';
 
 import type {GlobalState} from 'types/store';
 import type {PostDraft} from 'types/store/draft';
@@ -104,7 +104,7 @@ describe('useRewrite', () => {
         };
     }
 
-    function renderHookWithProps(draft: PostDraft = mockDraft, overrides?: Partial<typeof mockDraft>) {
+    async function renderHookWithProps(draft: PostDraft = mockDraft, overrides?: Partial<typeof mockDraft>) {
         return renderHookWithContext(
             () => useRewrite(
                 {...draft, ...overrides},
@@ -118,13 +118,13 @@ describe('useRewrite', () => {
     }
 
     describe('initialization', () => {
-        it('should dispatch getAgents action on mount', () => {
-            renderHookWithProps();
+        it('should dispatch getAgents action on mount', async () => {
+            await renderHookWithProps();
             expect(getAgentsAction).toHaveBeenCalledTimes(1);
         });
 
-        it('should set default selected agent when agents are available', () => {
-            const {result} = renderHookWithProps();
+        it('should set default selected agent when agents are available', async () => {
+            const {result} = await renderHookWithProps();
             const props = result.current.rewriteMenuProps;
             expect(props.selectedAgentId).toBe('agent1');
         });
@@ -132,10 +132,12 @@ describe('useRewrite', () => {
 
     describe('handleRewrite', () => {
         it('should successfully rewrite message', async () => {
-            const {result} = renderHookWithProps();
+            const {result} = await renderHookWithProps();
             const props = result.current.rewriteMenuProps;
             const actionHandler = props.onMenuAction(RewriteAction.SHORTEN);
-            actionHandler();
+            await act(async () => {
+                actionHandler();
+            });
 
             await waitFor(() => {
                 expect(Client4.getAIRewrittenMessage).toHaveBeenCalledWith(
@@ -160,12 +162,14 @@ describe('useRewrite', () => {
         });
 
         it('should handle rewrite with custom prompt', async () => {
-            const {result, rerender} = renderHookWithProps();
+            const {result, rerender} = await renderHookWithProps();
             const rewritePromise = Client4.getAIRewrittenMessage as jest.Mock;
             rewritePromise.mockResolvedValue('Custom rewritten message');
 
             let props = result.current.rewriteMenuProps;
-            props.setPrompt('Custom prompt');
+            await act(async () => {
+                props.setPrompt('Custom prompt');
+            });
 
             rerender();
 
@@ -176,7 +180,9 @@ describe('useRewrite', () => {
                 stopPropagation: jest.fn(),
             } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
-            props.onCustomPromptKeyDown(mockEvent);
+            await act(async () => {
+                props.onCustomPromptKeyDown(mockEvent);
+            });
 
             await waitFor(() => {
                 expect(rewritePromise).toHaveBeenCalledWith(
@@ -190,13 +196,15 @@ describe('useRewrite', () => {
         });
 
         it('should not rewrite if already processing', async () => {
-            const {result, rerender} = renderHookWithProps();
+            const {result, rerender} = await renderHookWithProps();
             const rewritePromise = Client4.getAIRewrittenMessage as jest.Mock;
             rewritePromise.mockImplementation(() => new Promise((resolve) => setTimeout(() => resolve('Response'), 100)));
 
             let props = result.current.rewriteMenuProps;
             const actionHandler1 = props.onMenuAction(RewriteAction.SHORTEN);
-            actionHandler1();
+            await act(async () => {
+                actionHandler1();
+            });
 
             await waitFor(() => {
                 expect(result.current.isProcessing).toBe(true);
@@ -205,19 +213,28 @@ describe('useRewrite', () => {
             rerender();
             props = result.current.rewriteMenuProps;
             const actionHandler2 = props.onMenuAction(RewriteAction.ELABORATE);
-            actionHandler2();
+            await act(async () => {
+                actionHandler2();
+            });
 
             expect(rewritePromise).toHaveBeenCalledTimes(1);
+
+            // Wait for the 100ms slow promise to resolve so it doesn't leak into the next test
+            await act(async () => {
+                await new Promise((resolve) => setTimeout(resolve, 150));
+            });
         });
 
         it('should handle rewrite error', async () => {
             const error = new Error('Rewrite failed');
             (Client4.getAIRewrittenMessage as jest.Mock).mockRejectedValue(error);
 
-            const {result} = renderHookWithProps();
+            const {result} = await renderHookWithProps();
             const props = result.current.rewriteMenuProps;
             const actionHandler = props.onMenuAction(RewriteAction.SHORTEN);
-            actionHandler();
+            await act(async () => {
+                actionHandler();
+            });
 
             await waitFor(() => {
                 expect(mockSetServerError).toHaveBeenCalledWith(error);
@@ -229,7 +246,7 @@ describe('useRewrite', () => {
         });
 
         it('should ignore stale promise responses', async () => {
-            const {result, rerender} = renderHookWithProps();
+            const {result, rerender} = await renderHookWithProps();
 
             let resolveFirst: (value: string) => void;
             const rewritePromise1 = new Promise<string>((resolve) => {
@@ -242,7 +259,9 @@ describe('useRewrite', () => {
 
             let props = result.current.rewriteMenuProps;
             const actionHandler1 = props.onMenuAction(RewriteAction.SHORTEN);
-            actionHandler1();
+            await act(async () => {
+                actionHandler1();
+            });
 
             await waitFor(() => {
                 expect(result.current.isProcessing).toBe(true);
@@ -254,7 +273,9 @@ describe('useRewrite', () => {
 
             rerender();
             props = result.current.rewriteMenuProps;
-            props.onCancelProcessing();
+            await act(async () => {
+                props.onCancelProcessing();
+            });
 
             await waitFor(() => {
                 expect(result.current.isProcessing).toBe(false);
@@ -263,7 +284,9 @@ describe('useRewrite', () => {
             rerender();
             props = result.current.rewriteMenuProps;
             const actionHandler2 = props.onMenuAction(RewriteAction.ELABORATE);
-            actionHandler2();
+            await act(async () => {
+                actionHandler2();
+            });
 
             await waitFor(() => {
                 expect(mockHandleDraftChange).toHaveBeenCalledWith(
@@ -276,8 +299,9 @@ describe('useRewrite', () => {
 
             const callCountAfterSecond = mockHandleDraftChange.mock.calls.length;
 
-            resolveFirst!('First response');
-            await new Promise((resolve) => setTimeout(resolve, 200));
+            await act(async () => {
+                resolveFirst!('First response');
+            });
 
             expect(mockHandleDraftChange.mock.calls.length).toBe(callCountAfterSecond);
         });
@@ -285,17 +309,21 @@ describe('useRewrite', () => {
 
     describe('undoMessage', () => {
         it('should restore original message and focus textbox', async () => {
-            const {result} = renderHookWithProps();
+            const {result} = await renderHookWithProps();
             let props = result.current.rewriteMenuProps;
             const actionHandler = props.onMenuAction(RewriteAction.SHORTEN);
-            actionHandler();
+            await act(async () => {
+                actionHandler();
+            });
 
             await waitFor(() => {
                 expect(result.current.isProcessing).toBe(false);
             });
 
             props = result.current.rewriteMenuProps;
-            props.onUndoMessage();
+            await act(async () => {
+                props.onUndoMessage();
+            });
 
             expect(mockHandleDraftChange).toHaveBeenCalledWith(
                 expect.objectContaining({
@@ -309,10 +337,12 @@ describe('useRewrite', () => {
 
     describe('regenerateMessage', () => {
         it('should regenerate message with last action', async () => {
-            const {result} = renderHookWithProps();
+            const {result} = await renderHookWithProps();
             let props = result.current.rewriteMenuProps;
             const actionHandler = props.onMenuAction(RewriteAction.SHORTEN);
-            actionHandler();
+            await act(async () => {
+                actionHandler();
+            });
 
             await waitFor(() => {
                 expect(result.current.isProcessing).toBe(false);
@@ -321,7 +351,9 @@ describe('useRewrite', () => {
             props = result.current.rewriteMenuProps;
             const mockClient = Client4.getAIRewrittenMessage as jest.Mock;
             mockClient.mockResolvedValueOnce('Regenerated message');
-            props.onRegenerateMessage();
+            await act(async () => {
+                props.onRegenerateMessage();
+            });
 
             await waitFor(() => {
                 expect(Client4.getAIRewrittenMessage).toHaveBeenCalledWith(
@@ -335,9 +367,11 @@ describe('useRewrite', () => {
         });
 
         it('should regenerate with custom prompt if last action was custom', async () => {
-            const {result, rerender} = renderHookWithProps();
+            const {result, rerender} = await renderHookWithProps();
             let props = result.current.rewriteMenuProps;
-            props.setPrompt('Custom prompt');
+            await act(async () => {
+                props.setPrompt('Custom prompt');
+            });
 
             rerender();
             props = result.current.rewriteMenuProps;
@@ -347,7 +381,9 @@ describe('useRewrite', () => {
                 stopPropagation: jest.fn(),
             } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
-            props.onCustomPromptKeyDown(mockEvent);
+            await act(async () => {
+                props.onCustomPromptKeyDown(mockEvent);
+            });
 
             await waitFor(() => {
                 expect(result.current.isProcessing).toBe(false);
@@ -357,7 +393,9 @@ describe('useRewrite', () => {
             props = result.current.rewriteMenuProps;
             const mockClient = Client4.getAIRewrittenMessage as jest.Mock;
             mockClient.mockResolvedValueOnce('Regenerated custom message');
-            props.onRegenerateMessage();
+            await act(async () => {
+                props.onRegenerateMessage();
+            });
 
             await waitFor(() => {
                 expect(Client4.getAIRewrittenMessage).toHaveBeenCalledWith(
@@ -379,11 +417,13 @@ describe('useRewrite', () => {
             });
             (Client4.getAIRewrittenMessage as jest.Mock).mockReturnValue(slowPromise);
 
-            const {result, rerender} = renderHookWithProps();
+            const {result, rerender} = await renderHookWithProps();
 
             let props = result.current.rewriteMenuProps;
             const actionHandler = props.onMenuAction(RewriteAction.SHORTEN);
-            actionHandler();
+            await act(async () => {
+                actionHandler();
+            });
 
             await waitFor(() => {
                 expect(result.current.isProcessing).toBe(true);
@@ -391,7 +431,9 @@ describe('useRewrite', () => {
 
             rerender();
             props = result.current.rewriteMenuProps;
-            props.onCancelProcessing();
+            await act(async () => {
+                props.onCancelProcessing();
+            });
 
             rerender();
 
@@ -408,8 +450,8 @@ describe('useRewrite', () => {
     });
 
     describe('handleCustomPromptKeyDown', () => {
-        it('should stop propagation for space key', () => {
-            const {result} = renderHookWithProps();
+        it('should stop propagation for space key', async () => {
+            const {result} = await renderHookWithProps();
             const props = result.current.rewriteMenuProps;
             const mockEvent = {
                 key: ' ',
@@ -423,9 +465,11 @@ describe('useRewrite', () => {
         });
 
         it('should trigger rewrite on Enter key', async () => {
-            const {result, rerender} = renderHookWithProps();
+            const {result, rerender} = await renderHookWithProps();
             let props = result.current.rewriteMenuProps;
-            props.setPrompt('Custom prompt');
+            await act(async () => {
+                props.setPrompt('Custom prompt');
+            });
 
             rerender();
             props = result.current.rewriteMenuProps;
@@ -435,7 +479,9 @@ describe('useRewrite', () => {
                 stopPropagation: jest.fn(),
             } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
-            props.onCustomPromptKeyDown(mockEvent);
+            await act(async () => {
+                props.onCustomPromptKeyDown(mockEvent);
+            });
 
             await waitFor(() => {
                 expect(mockEvent.stopPropagation).toHaveBeenCalled();
@@ -449,10 +495,12 @@ describe('useRewrite', () => {
             });
         });
 
-        it('should not trigger rewrite on Enter key during IME composition', () => {
-            const {result, rerender} = renderHookWithProps();
+        it('should not trigger rewrite on Enter key during IME composition', async () => {
+            const {result, rerender} = await renderHookWithProps();
             let props = result.current.rewriteMenuProps;
-            props.setPrompt('Custom prompt');
+            await act(async () => {
+                props.setPrompt('Custom prompt');
+            });
 
             rerender();
             props = result.current.rewriteMenuProps;
@@ -471,10 +519,12 @@ describe('useRewrite', () => {
 
     describe('handleMenuAction', () => {
         it('should return function that calls handleRewrite with action', async () => {
-            const {result} = renderHookWithProps();
+            const {result} = await renderHookWithProps();
             const props = result.current.rewriteMenuProps;
             const actionHandler = props.onMenuAction(RewriteAction.IMPROVE_WRITING);
-            actionHandler();
+            await act(async () => {
+                actionHandler();
+            });
 
             await waitFor(() => {
                 expect(Client4.getAIRewrittenMessage).toHaveBeenCalledWith(
@@ -490,7 +540,7 @@ describe('useRewrite', () => {
 
     describe('effects', () => {
         it('should add overlay when processing', async () => {
-            const {result} = renderHookWithProps();
+            const {result} = await renderHookWithProps();
             const slowPromise = new Promise<string>((resolve) => {
                 setTimeout(() => resolve('Response'), 100);
             });
@@ -498,7 +548,9 @@ describe('useRewrite', () => {
 
             const props = result.current.rewriteMenuProps;
             const actionHandler = props.onMenuAction(RewriteAction.SHORTEN);
-            actionHandler();
+            await act(async () => {
+                actionHandler();
+            });
 
             await waitFor(() => {
                 expect(result.current.isProcessing).toBe(true);
@@ -509,14 +561,18 @@ describe('useRewrite', () => {
                 expect(overlay).not.toBeNull();
             }, {timeout: 2000});
 
-            await slowPromise;
+            await act(async () => {
+                await slowPromise;
+            });
         });
 
         it('should remove overlay when processing stops', async () => {
-            const {result} = renderHookWithProps();
+            const {result} = await renderHookWithProps();
             const props = result.current.rewriteMenuProps;
             const actionHandler = props.onMenuAction(RewriteAction.SHORTEN);
-            actionHandler();
+            await act(async () => {
+                actionHandler();
+            });
 
             await waitFor(() => {
                 expect(result.current.isProcessing).toBe(false);
@@ -528,7 +584,7 @@ describe('useRewrite', () => {
 
         it('should reset state when draft message becomes empty', async () => {
             let currentDraft = mockDraft;
-            const {result, rerender} = renderHookWithContext(
+            const {result, rerender} = await renderHookWithContext(
                 () => useRewrite(
                     currentDraft,
                     mockHandleDraftChange,
@@ -541,7 +597,9 @@ describe('useRewrite', () => {
 
             let props = result.current.rewriteMenuProps;
             const actionHandler = props.onMenuAction(RewriteAction.SHORTEN);
-            actionHandler();
+            await act(async () => {
+                actionHandler();
+            });
 
             await waitFor(() => {
                 expect(result.current.isProcessing).toBe(false);

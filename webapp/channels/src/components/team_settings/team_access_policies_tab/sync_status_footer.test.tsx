@@ -26,8 +26,8 @@ describe('SyncStatusFooter', () => {
         mockCreateSyncJob.mockReturnValue({type: 'MOCK', data: {}});
     });
 
-    test('should not render when hasPolicies is false', () => {
-        renderWithContext(
+    test('should not render when hasPolicies is false', async () => {
+        await renderWithContext(
             <SyncStatusFooter
                 teamId='team1'
                 hasPolicies={false}
@@ -39,7 +39,7 @@ describe('SyncStatusFooter', () => {
 
     test('should show "Never synced" when no completed jobs exist', async () => {
         mockGetJobsByType.mockReturnValue({type: 'MOCK', data: []});
-        renderWithContext(
+        await renderWithContext(
             <SyncStatusFooter
                 teamId='team1'
                 hasPolicies={true}
@@ -60,7 +60,7 @@ describe('SyncStatusFooter', () => {
             data: {team_id: 'team1'},
         };
         mockGetJobsByType.mockReturnValue({type: 'MOCK', data: [recentJob]});
-        renderWithContext(
+        await renderWithContext(
             <SyncStatusFooter
                 teamId='team1'
                 hasPolicies={true}
@@ -74,7 +74,7 @@ describe('SyncStatusFooter', () => {
 
     test('should show "Syncing..." after clicking Sync now', async () => {
         mockGetJobsByType.mockReturnValue({type: 'MOCK', data: []});
-        renderWithContext(
+        await renderWithContext(
             <SyncStatusFooter
                 teamId='team1'
                 hasPolicies={true}
@@ -95,7 +95,7 @@ describe('SyncStatusFooter', () => {
     test('should revert to "Sync now" when job creation returns an error', async () => {
         mockGetJobsByType.mockReturnValue({type: 'MOCK', data: []});
         mockCreateSyncJob.mockReturnValue({type: 'MOCK', error: {message: 'server error'}});
-        renderWithContext(
+        await renderWithContext(
             <SyncStatusFooter
                 teamId='team1'
                 hasPolicies={true}
@@ -116,7 +116,7 @@ describe('SyncStatusFooter', () => {
 
     test('should fetch jobs with teamId parameter', async () => {
         mockGetJobsByType.mockReturnValue({type: 'MOCK', data: []});
-        renderWithContext(
+        await renderWithContext(
             <SyncStatusFooter
                 teamId='team123'
                 hasPolicies={true}

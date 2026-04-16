@@ -71,7 +71,7 @@ const baseState: DeepPartial<GlobalState> = {
 };
 
 // Helper function to render the component with router
-const renderWithRouter = (state: any, initialEntries = ['/team1/channels/town-square']) => {
+const renderWithRouter = async (state: any, initialEntries = ['/team1/channels/town-square']) => {
     return renderWithContext(
         <MemoryRouter initialEntries={initialEntries}>
             <Route path='/:team'>
@@ -83,13 +83,13 @@ const renderWithRouter = (state: any, initialEntries = ['/team1/channels/town-sq
 };
 
 describe('components/drafts/drafts_link', () => {
-    it('should not render when no drafts or scheduled posts exist', () => {
-        renderWithRouter(baseState);
+    it('should not render when no drafts or scheduled posts exist', async () => {
+        await renderWithRouter(baseState);
 
         expect(screen.queryByText('Drafts')).not.toBeInTheDocument();
     });
 
-    it('should render when drafts exist', () => {
+    it('should render when drafts exist', async () => {
         const state: DeepPartial<GlobalState> = {
             ...baseState,
             storage: {
@@ -99,13 +99,13 @@ describe('components/drafts/drafts_link', () => {
             },
         };
 
-        renderWithRouter(state);
+        await renderWithRouter(state);
 
         expect(screen.getByText('Drafts')).toBeInTheDocument();
         expect(screen.getByTestId('draftIcon')).toBeInTheDocument();
     });
 
-    it('should render when scheduled posts exist', () => {
+    it('should render when scheduled posts exist', async () => {
         const state: DeepPartial<GlobalState> = {
             ...baseState,
             entities: {
@@ -118,13 +118,13 @@ describe('components/drafts/drafts_link', () => {
             },
         };
 
-        renderWithRouter(state);
+        await renderWithRouter(state);
 
         expect(screen.getByText('Drafts')).toBeInTheDocument();
         expect(screen.getByTestId('scheduledPostIcon')).toBeInTheDocument();
     });
 
-    it('should not show scheduled posts badge when scheduled posts are disabled', () => {
+    it('should not show scheduled posts badge when scheduled posts are disabled', async () => {
         const state = {
             ...baseState,
             entities: {
@@ -142,12 +142,12 @@ describe('components/drafts/drafts_link', () => {
             },
         };
 
-        renderWithRouter(state);
+        await renderWithRouter(state);
 
         expect(screen.queryByTestId('scheduledPostIcon')).not.toBeInTheDocument();
     });
 
-    it('should not show scheduled posts badge when not licensed', () => {
+    it('should not show scheduled posts badge when not licensed', async () => {
         const state = {
             ...baseState,
             entities: {
@@ -165,12 +165,12 @@ describe('components/drafts/drafts_link', () => {
             },
         };
 
-        renderWithRouter(state);
+        await renderWithRouter(state);
 
         expect(screen.queryByTestId('scheduledPostIcon')).not.toBeInTheDocument();
     });
 
-    it('should show error indicator when scheduled posts have errors', () => {
+    it('should show error indicator when scheduled posts have errors', async () => {
         const state: DeepPartial<GlobalState> = {
             ...baseState,
             entities: {
@@ -186,7 +186,7 @@ describe('components/drafts/drafts_link', () => {
             },
         };
 
-        renderWithRouter(state);
+        await renderWithRouter(state);
 
         const badge = screen.getByTestId('scheduledPostIcon').closest('.scheduledPostBadge');
         expect(badge).toHaveClass('persistent');
@@ -195,7 +195,7 @@ describe('components/drafts/drafts_link', () => {
     it('should fetch scheduled posts when component mounts', async () => {
         const fetchTeamScheduledPosts = require('mattermost-redux/actions/scheduled_posts').fetchTeamScheduledPosts;
 
-        renderWithRouter(baseState);
+        await renderWithRouter(baseState);
 
         await waitFor(() => {
             expect(fetchTeamScheduledPosts).toHaveBeenCalledWith('team1', true);
@@ -218,12 +218,12 @@ describe('components/drafts/drafts_link', () => {
             },
         };
 
-        renderWithRouter(state);
+        await renderWithRouter(state);
 
         expect(fetchTeamScheduledPosts).not.toHaveBeenCalled();
     });
 
-    it('should be active when on drafts route', () => {
+    it('should be active when on drafts route', async () => {
         const state: DeepPartial<GlobalState> = {
             ...baseState,
             storage: {
@@ -233,7 +233,7 @@ describe('components/drafts/drafts_link', () => {
             },
         };
 
-        renderWithRouter(
+        await renderWithRouter(
             state,
             ['/team1/drafts'],
         );
@@ -242,7 +242,7 @@ describe('components/drafts/drafts_link', () => {
         expect(navLink).toHaveClass('active');
     });
 
-    it('should be active when on scheduled posts route', () => {
+    it('should be active when on scheduled posts route', async () => {
         const state: DeepPartial<GlobalState> = {
             ...baseState,
             storage: {
@@ -252,7 +252,7 @@ describe('components/drafts/drafts_link', () => {
             },
         };
 
-        renderWithRouter(
+        await renderWithRouter(
             state,
             [`/team1/${SCHEDULED_POST_URL_SUFFIX}`],
         );
